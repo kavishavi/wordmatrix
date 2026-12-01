@@ -119,5 +119,120 @@
     </footer>
     <script src="wordbank.js"></script>
     <script src="game.js?v=rev4"></script>
+<!-- quiz-crosslink -->
+<script>
+/* Quiet "next game" link shown on the end-of-game screen. Same file on every game.
+   All games share one origin, so the "done today" marks below are readable by every game.
+   No network calls, no personal data. Practice mode is ignored. */
+(function () {
+  'use strict';
+  var BASE = 'https://kavishavi.github.io/';
+  var GAMES = [
+    { id: 'hinglish', path: 'hinglishwordle', name: 'Hinglish Wordle', label: 'Next game: ' },
+    { id: 'wordmatrix', path: 'wordmatrix', name: '3x3 Word Matrix', label: 'Next game: ' },
+    { id: 'kavita', path: 'kavita-quiz', name: 'दैनिक कविता क्विज़', label: 'अगला खेल: ' },
+    { id: 'ai', path: 'ai-quiz', name: 'Daily AI Quiz', label: 'Next game: ' },
+    { id: 'metallurgy', path: 'metallurgy-quiz', name: 'Daily Metallurgy Quiz', label: 'Next game: ' }
+  ];
+  var QUIZ_PREFIX = { kavita: 'kavita', ai: 'aiquiz', metallurgy: 'metquiz' };
+
+  var self = null, i;
+  for (i = 0; i < GAMES.length; i++) {
+    if (location.pathname.indexOf('/' + GAMES[i].path + '/') === 0 ||
+        location.pathname === '/' + GAMES[i].path) { self = i; break; }
+  }
+  if (self === null) return;
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get('practice') === '1') return;
+  } catch (e) {}
+
+  function today() { return new Date().toLocaleDateString('en-CA'); }
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function isDone(id) { return ls('kv_done_' + id) === today(); }
+  function markDone(id) { try { localStorage.setItem('kv_done_' + id, today()); } catch (e) {} }
+
+  function selfFinished() {
+    var id = GAMES[self].id, v, a, k;
+    if (id === 'hinglish') {
+      try {
+        v = JSON.parse(ls('nyt-wordle-state') || 'null');
+        if (!v || (v.gameStatus !== 'WIN' && v.gameStatus !== 'FAIL') || !v.lastCompletedTs) return false;
+        return new Date(v.lastCompletedTs).toLocaleDateString('en-CA') === today();
+      } catch (e) { return false; }
+    }
+    if (id === 'wordmatrix') {
+      return ls('wm3_won') === '1' && ls('wm3_day') === today();
+    }
+    k = QUIZ_PREFIX[id] + '_set_' + today();
+    try {
+      a = JSON.parse(ls(k) || 'null');
+      if (!a || !a.length) return false;
+      for (i = 0; i < a.length; i++) {
+        if (!a[i] || (a[i].status !== 'solved' && a[i].status !== 'failed')) return false;
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function nextGame() {
+    var n, j;
+    for (n = 1; n < GAMES.length; n++) {
+      j = (self + n) % GAMES.length;
+      if (!isDone(GAMES[j].id)) return GAMES[j];
+    }
+    return null;
+  }
+
+  function makeLink(g) {
+    var d = document.createElement('div');
+    d.className = 'kv-xlink';
+    d.style.cssText = 'text-align:center;margin:12px 0 0;font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;';
+    var a = document.createElement('a');
+    a.href = BASE + g.path + '/?ref=xlink-' + GAMES[self].id;
+    a.textContent = GAMES[self].label + g.name + ' \u2192';
+    a.style.cssText = 'display:inline-block;color:inherit;text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:7px 14px;opacity:.85;';
+    d.appendChild(a);
+    return d;
+  }
+
+  // Each host is an element on the end screen; the link goes right after it (or inside it).
+  function hosts() {
+    var id = GAMES[self].id, out = [], el, ga, st, f, n;
+    if (id === 'hinglish') {
+      ga = document.querySelector('game-app');
+      st = ga && ga.shadowRoot && ga.shadowRoot.querySelector('game-stats');
+      f = st && st.shadowRoot && st.shadowRoot.querySelector('.footer');
+      if (f) out.push({ el: f, mode: 'afterend' });
+    } else if (id === 'wordmatrix') {
+      el = document.getElementById('pWin');
+      if (el) out.push({ el: el, mode: 'beforeend' });
+    } else {
+      n = document.querySelectorAll('.next-quiz-countdown');
+      for (i = 0; i < n.length; i++) out.push({ el: n[i], mode: 'afterend' });
+    }
+    return out;
+  }
+
+  function tick() {
+    if (!selfFinished()) return;
+    markDone(GAMES[self].id);
+    var g = nextGame();
+    var hs = hosts(), h, existing, j;
+    for (j = 0; j < hs.length; j++) {
+      h = hs[j];
+      existing = h.mode === 'afterend' ? h.el.nextElementSibling : h.el.querySelector('.kv-xlink');
+      if (existing && existing.className === 'kv-xlink') {
+        if (!g) existing.remove();
+        continue;
+      }
+      if (g) h.el.insertAdjacentElement(h.mode, makeLink(g));
+    }
+  }
+
+  setInterval(tick, 1000);
+  tick();
+})();
+</script>
 </body>
 </html>
