@@ -49,7 +49,7 @@
     /* The Other-days calendar navigates by script (location.href), which the
        link guard cannot catch - hide it inside the embed. */
     var stf = document.createElement('style');
-    stf.textContent = '#odBtn,#odPop{display:none!important}';
+    stf.textContent = '#odBtn,#odPop,a.all-quizzes{display:none!important}';
     (document.head || document.documentElement).appendChild(stf);
   }
 
