@@ -45,7 +45,7 @@ function trackEvent(name) {
   // Past-day review: ordinary analytics, as separate events so daily quiz-started/completed counts stay clean.
   const today = review ? viewDate : localToday();
   if (review) name = name.replace('quiz-', 'past-day-');
-  const path = name + '/' + today;
+  const path = 'wordmatrix/' + name + '/' + today;
   const key = K('analytics_' + path);
   try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) {}
   let tries = 0;
