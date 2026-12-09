@@ -62,6 +62,26 @@ function trackEvent(name) {
   attempt();
 }
 
+
+// ---------- scoreboard (aggregate outcome per puzzle, keyed by puzzle number, never the words) ----------
+function trackScore(path, title) {
+  if (practice || review) return;
+  const key = K('analytics_score_' + path);
+  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) {}
+  let tries = 0;
+  const attempt = function() {
+    try {
+      const gc = window.goatcounter;
+      if (gc && typeof gc.count === 'function') {
+        gc.count({ path: path, title: title, event: true });
+      } else if (++tries < 40) {
+        setTimeout(attempt, 250);
+      }
+    } catch (e) {}
+  };
+  attempt();
+}
+
 // ---------- setup ----------
 function pickPuzzle() {
   const params = new URLSearchParams(location.search);
@@ -251,6 +271,8 @@ function onWin() {
       if (streak > mx) setV('maxStreak', streak);
     }
     trackEvent('quiz-completed');
+    trackScore('wordmatrix/puzzle-win/' + dayNumber, 'puzzle-win (#' + dayNumber + ')');
+    trackScore('wordmatrix/moves/' + moves + '/' + dayNumber, 'moves ' + moves + ' (#' + dayNumber + ')');
   }
   setTimeout(showWinModal, 600);
 }
