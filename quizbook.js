@@ -40,6 +40,7 @@
         if (n && n.tagName === 'A' && n.href) {
           var h = String(n.href);
           if (h === '#' || h.slice(-1) === '#') return; /* in-page controls */
+          if (n.target === '_blank') return; /* external links open a new tab */
           e.preventDefault();
           tellParent(h);
           return;
