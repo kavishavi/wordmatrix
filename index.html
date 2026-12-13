@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+    (function () {
+        if (window.self !== window.top) return;
+        var incoming = new URLSearchParams(location.search);
+        // Practice is intentionally separate: the Quizbook card is a daily game.
+        if (incoming.get('practice') === '1') return;
+        var destination = new URL('/quizbook/', location.origin);
+        var date = incoming.get('date');
+        if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) destination.searchParams.set('date', date);
+        destination.hash = 'post-word-matrix';
+        location.replace(destination.href);
+    })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>3x3 Word Matrix - Three Letter Words</title>
@@ -120,7 +133,7 @@
         <p>More games: <a href="https://kavishavi.github.io/quizzes/">All quizzes</a></p>
     </footer>
     <script src="wordbank.js"></script>
-    <script src="game.js?v=rev6"></script>
+    <script src="game.js?v=qb-share-1"></script>
     <!-- Quizbook integration: additive, in-embed navigation only -->
     <script src="quizbook.js?v=3"></script>
 <!-- quiz-crosslink -->
