@@ -1,5 +1,5 @@
 // 3x3 Word Matrix - find three hidden 3-letter words by swapping letters.
-const SITE_URL = 'https://kavishavi.github.io/wordmatrix/';
+const SITE_URL = 'https://kavishavi.github.io/quizbook/#post-word-matrix';
 const K = (k) => 'wm3_' + k; // localStorage key prefix
 
 let practice = false;
