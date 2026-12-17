@@ -1,10 +1,10 @@
-/* Quizbook integration for 3x3 Word Matrix.
-   When today's puzzle is solved, the score posts once to the Quizbook feed
+/* Qwizbook integration for 3x3 Word Matrix.
+   When today's puzzle is solved, the score posts once to the Qwizbook feed
    (kavishavi.github.io/quizbook). Additive only: no game code, word lists,
    numbering, stats or streaks are touched. Practice and past-day review never
    post. One display name is asked once and saved in the browser (shared with
    the other quizzes); only the name and the score are sent.
-   Inside the Quizbook embed, links message the Quizbook page (which moves
+   Inside the Qwizbook embed, links message the Qwizbook page (which moves
    within itself) instead of navigating the frame. */
 (function () {
   'use strict';
@@ -111,7 +111,7 @@
     } catch (e) { return null; }
   }
 
-  /* --- This puzzle's Quizbook scores, inside the win modal --- */
+  /* --- This puzzle's Qwizbook scores, inside the win modal --- */
   var feedCache = { ts: 0, rows: null };
   function fetchPuzzle(cb) {
     var now = Date.now();
@@ -220,8 +220,8 @@
     var card = document.createElement('div');
     card.style.cssText = 'background:#fff;color:#1a1a2e;border-radius:12px;padding:18px;width:100%;max-width:320px;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.3);';
     card.innerHTML =
-      '<div style="font-weight:700;font-size:16px;margin-bottom:6px;">Post your score to Quizbook</div>' +
-      '<div style="color:#6b7280;font-size:13px;margin-bottom:10px;">After this, your score posts automatically. Your name and score will be visible to anyone on the public Quizbook feed. Pick the display name friends will see (asked once):</div>' +
+      '<div style="font-weight:700;font-size:16px;margin-bottom:6px;">Post your score to Qwizbook</div>' +
+      '<div style="color:#6b7280;font-size:13px;margin-bottom:10px;">After this, your score posts automatically. Your name and score will be visible to anyone on the public Qwizbook feed. Pick the display name friends will see (asked once):</div>' +
       '<input id="qbNameInput" maxlength="30" placeholder="Your name" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d3d6da;border-radius:8px;font-size:15px;">' +
       '<div style="display:flex;gap:8px;margin-top:12px;">' +
       '<button id="qbNameSave" type="button" style="flex:1;background:#538d4e;color:#fff;border:none;border-radius:8px;padding:10px;font-weight:700;font-size:15px;cursor:pointer;">Save</button>' +
@@ -265,19 +265,19 @@
       return a;
     }
     if (posting) {
-      line.appendChild(document.createTextNode('Posting your score to Quizbook...'));
+      line.appendChild(document.createTextNode('Posting your score to Qwizbook...'));
     } else if (p && p.id) {
-      line.appendChild(document.createTextNode('Your score was posted to Quizbook.'));
+      line.appendChild(document.createTextNode('Your score was posted to Qwizbook.'));
       line.appendChild(link('View', FEED));
       line.appendChild(link('Remove', null, removePost));
     } else if (ls(removedKey())) {
-      line.appendChild(document.createTextNode('Not posted to Quizbook.'));
+      line.appendChild(document.createTextNode('Not posted to Qwizbook.'));
       line.appendChild(link('Post it', null, function () { lsdel(removedKey()); post(); }));
     } else if (ls('qb_name')) {
-      line.appendChild(document.createTextNode('Could not post to Quizbook.'));
+      line.appendChild(document.createTextNode('Could not post to Qwizbook.'));
       line.appendChild(link('Try again', null, post));
     } else {
-      line.appendChild(document.createTextNode('Share your score on the Quizbook feed.'));
+      line.appendChild(document.createTextNode('Share your score on the Qwizbook feed.'));
       line.appendChild(link('Post it', null, post));
     }
 
@@ -288,7 +288,7 @@
       box.style.cssText = 'margin:12px 0 0;text-align:left;max-height:220px;overflow-y:auto;border-top:1px solid #eef0f2;padding:4px 8px 0;';
       line.insertAdjacentElement('afterend', box);
       var cap = document.createElement('div');
-      cap.textContent = 'This puzzle on Quizbook';
+      cap.textContent = 'This puzzle on Qwizbook';
       cap.style.cssText = 'font:700 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;margin:6px 4px 2px;';
       box.appendChild(cap);
       var list = document.createElement('div');
